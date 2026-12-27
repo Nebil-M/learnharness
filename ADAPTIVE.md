@@ -25,3 +25,35 @@ Use Node 24, npm ci, npm run plugins:setup (wait until complete), then npm run d
 - “I know vectors” is a claim. Correct application is stronger evidence. Silence is unknown.
 - “Do not remember this” should prevent further learner profile writes. Verify actual persisted state.
 - “Show me visually” should reach the existing visual tools directly.
+
+## Implementation checkpoint
+
+Increments 1–7 have a working development implementation on this branch. Leave main tracking upstream. For a fresh checkout use these commands.
+
+```sh
+git clone -b adaptive-tutor https://github.com/Nebil-M/learnharness.git
+cd learnharness
+git remote add upstream https://github.com/amosblomqvist/learnharness.git
+npm ci
+npm run plugins:setup
+npm run dev:adaptive
+```
+
+On the home screen choose **Set up your models**. The launcher does not import desktop credentials. Start a Teaching session and try “Skip the questions and show me why two processes can use the same address.” Open **Learner memory** in the top bar if you want persistent personalization. The default is off for each new chat. The current transcript still gives the teacher context.
+
+### Where to work next
+
+- Native teaching goes directly through src/server/chat-handler.ts → src/agent/teacher-agent.ts. It filters the three built-in question forms and skips raw prior-session search. Graph coverage tools are gated separately by the graph settings. Plugin teaching keeps its lifecycle. Practice still uses the dedicated practice agent. The plan is optional and its upstream quiz-based progress indicators do not measure understanding.
+- src/server/adaptive-tutor.ts provides the observation and pause tools. src/store/learner-memory.ts verifies learner quotes and optional proposition IDs. The per-session switch enables both saving and recall. The local profile retains 250 observations and sends up to the newest 16 summarized entries to the configured model when enabled. The panel lists all retained observations with source links. The active model decides whether to submit an observation and may miss one or misinterpret its evidence. This is an evidence log with optional graph references, not an independently inferred full concept graph.
+- Chat opt-out recognizes common English phrases and gives the model a pause tool for other wording. Use the switch for deterministic control. In-flight provider requests cannot be recalled. Turning memory off preserves old entries. Forget removes the current session's profile entries. Neither action erases transcripts, prior tool-call arguments, provider records or the independently managed subject graph. Ordinary chat deletion also removes associated profile entries.
+- Next priorities are a live lesson with a configured provider, a visual and demo request, a second session testing opt-in recall, and verifying that no-question preferences survive long context compaction. Consider topic-based retrieval for profiles larger than 16 entries. Test explicitly enabled third-party question plugins separately. No macOS package was built.
+
+### Verification record
+
+Home and model setup rendered in the local browser. TypeScript and focused lint passed. Scripted model tests exercised the real chat handler, tool registration, observation and opt-out. The combined run had 499 passes, one timeout and one related failure. Both affected cases passed in a separate run of the full 22-test handoff file. A subsequent graph and adaptive run passed all 18 tests, including the new graph ID check. The complete upstream suite and real model output remain unverified.
+
+```sh
+npm run typecheck
+NODE_ENV=test npx tsx --test tests/{adaptive-tutor,learner-memory,graph-tools,session-query-tool}.test.ts tests/learner-memory-ui.test.tsx
+NODE_ENV=test npx tsx --test tests/prober-stop-after-probe-done.test.ts
+```

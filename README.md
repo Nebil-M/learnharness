@@ -1,3 +1,5 @@
+> **Adaptive tutor fork** · [Setup, teaching behavior, memory controls and the eight-step handoff](ADAPTIVE.md). Use `npm run dev:adaptive` after dependency and plugin setup. The release downloads below are for the original LearnHarness application.
+
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/lh_banner_dark.png">
