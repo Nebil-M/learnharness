@@ -118,6 +118,7 @@ import { readPluginProblemSubmission, pluginProblemById } from "@/src/core";
 import { PluginPracticeConclusion } from "./plugin-practice-conclusion";
 import { ThinkingCard, ProblemCard, type PracticeThinkingData } from "@/components/practice-cards";
 import { GraphContextCard, type GraphContextData } from "@/components/graph-context-card";
+import { LearnerMemory } from "@/components/learner-memory";
 import { TopBar } from "@/components/top-bar";
 import { PluginSessionTopBarActions } from "@/components/plugin-chrome";
 import { usePluginShortcutPage } from "@/components/plugin-shortcuts";
@@ -2381,6 +2382,7 @@ export function Chat({
 							</button>
 						</Hint>
 					)}
+					{kind === "teach" && <LearnerMemory key={chatId} chatId={chatId} refreshKey={coverageTick} />}
 					<TopBarRecordingSign />
 					{/* The extraction ring (owner-locked redesign, 2026-09-24): fills
 					    with uncovered vs the chunk threshold, pulses while a run is in
