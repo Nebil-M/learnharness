@@ -1,3 +1,4 @@
+import { removeChatMemory } from "../store/learner-memory.ts";
 import { closeLiveAcpSession } from "../agent/antigravity/acp-agent.ts";
 import { abortExtraction, abortGraphChatExtraction, clearExtractionError, isChatExtractionRunning } from "../agent/subagents/extraction.ts";
 import { isJobLive } from "../agent/subagents/aborts.ts";
@@ -222,6 +223,7 @@ export function deleteReservedChatRecord(chat: SavedChatRecord, reservation: Cha
 	}
 	requireActive();
 	const jobsRemoved = stores.jobStore.deleteJobsForChat(chat.id);
+	removeChatMemory(chat.id);
 	if (!stores.chatStore.deleteChat(chat.id)) {
 		entry.source = "delete_failed";
 		throw new Error("Could not remove the selected session record");
