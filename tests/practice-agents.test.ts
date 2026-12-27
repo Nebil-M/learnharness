@@ -502,8 +502,9 @@ describe("practice prompt composition (own directory + the formatting appendix)"
 		assert.ok(!teacher.includes("Typically 5–15 nodes"), "the node-count cap is dead");
 		assert.match(teacher, /No size ceiling/);
 		assert.match(teacher, /never rush the repair/);
-		assert.match(teacher, /one and only pace/);
-		assert.match(teacher, /nothing to rush/, "the goal reiteration composes");
+		assert.match(teacher, /Planning is optional/);
+		assert.match(teacher, /follow immediately/);
+		assert.doesNotMatch(teacher, /one and only pace|confirm the plan before teaching/);
 	});
 
 	it("the prober brackets the learner's edge without a rigid question sequence or forced miss", () => {
@@ -531,9 +532,10 @@ describe("practice prompt composition (own directory + the formatting appendix)"
 		}
 	});
 
-	it("blocking question guidance composes for prober and teacher without changing practice", () => {
+	it("structured question guidance is conditional for prober and teacher without changing practice", () => {
 		for (const phase of ["prober", "teacher"] as const) {
 			const prompt = composeInstructions(phase);
+			assert.match(prompt, /If no question tools are available, skip this section/);
 			assert.match(prompt, /Use each answer to decide what to ask next/);
 			assert.doesNotMatch(prompt, /wait for the answer|ask, then end your turn|one question per turn/i);
 		}

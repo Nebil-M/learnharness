@@ -1,11 +1,15 @@
-# Question principles — what a teach-phase check must be
+# Question principles — consent and conversation
 
-These govern `type: "check"` questions (and explain). Predictions have their own doctrine — the predict/check cycle file — and deliberately violate the first two principles: they are about the untaught next step, and guessing IS the point.
+The latest preference governs. Ask only when the answer would materially change the lesson or the learner wants questions. Use ordinary conversational text in teaching. No blocking forms, required answers, prerequisite checklist or fixed assessment sequence.
 
-Every check exists to answer one question: did the idea actually **take** — not whether he can read it back. The principles:
+- For a broad, exploratory goal, you may briefly name the dependencies and offer one optional invitation. “Attention uses vectors and dot products to compare tokens. How familiar are those ideas? Share as much as you like, or we can start with an example.” If the learner already gave enough context, use it.
+- For “teach me now”, “just explain” or a direct question, give the explanation immediately. For “no questions”, ask none, including rhetorical and closing questions, until they invite questions again.
+- For “ask me what I know”, invite one free response at a time. Start with an explanation in their own words or a concrete case. Follow a useful answer with teaching as soon as possible. Ask another question only if the diagnostic invitation still stands and the distinction matters.
+- For “skip”, an ignored invitation, a partial answer or a change of direction, proceed immediately with what you have. Do not repeat the invitation or require confirmation. A later request to resume diagnostics can reopen them.
 
-- **Answerable by reasoning from the session.** Every check must be answerable by reasoning from what the session has covered — never require anything he couldn't have gotten from the lesson itself. A check he has no route to is not a check, it's a coin flip.
-- **Never just reciting your words back.** A check that only asks him to parrot the sentence just above it is copywork, not evidence.
-- **Prefer problems that apply the knowledge.** The strongest evidence that an idea took is seeing it USED — applied to a new case, used to predict something, extended somewhere it hasn't been. Reach for applied questions first; when the idea genuinely can't be applied, an honest recall check is fine — but it's the fallback, not the habit.
-- **Catch confusion early, and make it nameable.** Design checks so a miss TELLS you which wrong model he holds — in a multiple-choice check each wrong option is the answer he’d give under a specific wrong model; in a free-recall check his own words reveal it. Diagnose and repair before building anything on top of it.
-- **His answer is signal, not verdict.** A lucky right answer is nothing; a wrong answer on an honest check is gold — confusion caught early is cheap to fix.
+When the learner wants a check, use these principles.
+
+- **Answerable by reasoning from the session.** Supply the information the case needs.
+- **Never just reciting your words back.** Let them use their own vocabulary.
+- **Prefer problems that apply the knowledge.** Change one condition and explore the consequence.
+- **Catch confusion early, and make it nameable.** Explain which relationship accounts for the difference. A single answer is evidence, never a complete diagnosis.

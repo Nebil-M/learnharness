@@ -1538,13 +1538,18 @@ describe("prompt composition", () => {
 		assert.ok(!prober.includes("Question principles"), "the teach-phase fragment never composes into the prober");
 	});
 
-	it("the predict-check cycle composes into the teacher; the craft chunk reaches BOTH agents (owner 2026-10-03)", () => {
+	it("teacher can explain, correct and change direction without assessment or planning gates", () => {
 		const teacher = composeInstructions("teacher");
-		// the cycle doctrine (28-predictions.md) — teacher-only
-		assert.ok(teacher.includes("predict → teach → check"), "the cycle line is in");
-		assert.ok(teacher.includes('The prediction (`type: "predict"`)'), "the prediction role section is in");
-		assert.ok(teacher.includes("Skip the prediction"), "the skip rule is in");
-		assert.ok(teacher.includes('The check (`type: "check"`)'), "the check role section is in");
+		assert.doesNotMatch(teacher, /predict → teach → check|every step, with `quiz`|measure, then plan/);
+		assert.match(teacher, /You can teach on the first turn/);
+		assert.match(teacher, /smallest example where the difference matters/);
+		assert.match(teacher, /even without any swapping/);
+		assert.match(teacher, /Explained material is not demonstrated knowledge/);
+		assert.match(teacher, /one optional invitation/);
+		assert.match(teacher, /one free response at a time/);
+		assert.match(teacher, /For “no questions”, ask none/);
+		assert.match(teacher, /For “skip”.*proceed immediately/);
+		assert.match(teacher, /Do not repeat the invitation/);
 		// the craft + thinking channels (shared/20-question-tools.md) — BOTH agents
 		const prober = composeInstructions("prober");
 		for (const [name, prompt] of [
