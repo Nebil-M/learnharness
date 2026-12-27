@@ -96,7 +96,8 @@ type AgentFactory = (opts: AgentBuildOptions & { teaching: boolean }) => Teachin
 async function turn(engine: PiEngine, chatId: string, input: unknown, buildAgent?: AgentFactory): Promise<Response> {
 	const ack = await handleChatRequest(
 		post(chatId, input),
-		buildAgent ?? ((opts) => createTeacherAgent(undefined, { ...opts, engine })),
+		// These fixtures replay the original question and handoff protocol.
+		Object.assign(buildAgent ?? ((opts: AgentBuildOptions) => createTeacherAgent(undefined, { ...opts, engine })), { legacyProbe: true }),
 	);
 	if (ack.status === 200) {
 		const handle = runningTurn(chatId);

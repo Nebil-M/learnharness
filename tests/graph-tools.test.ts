@@ -11,6 +11,7 @@
 
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+import { proberGraphTools } from "../src/agent/tools/graph.ts";
 import { createProberTools } from "../src/agent/tools.ts";
 import { prepareAuditorReview, type AuditorCandidateBatch } from "../src/agent/tools/graph.ts";
 import type { ChatStore, GraphStore, JobStore } from "../src/core/ports.ts";
@@ -146,6 +147,11 @@ describe("list_sessions", () => {
 });
 
 describe("list_propositions", () => {
+	it("exposes stable proposition IDs for adaptive profile links", async () => {
+		const tools = proberGraphTools(fakeStores([node("n1", "Water cycle", [pt("c1")])]), true);
+		const out = (await tools.list_propositions!.execute!("tc", { session: "c1" })).details as string;
+		assert.ok(out.includes("Water cycle [n1]"));
+	});
 	it("names only — what the session covered (2026-09-27: no levels, no dating)", async () => {
 		const { chatStore, graphStore } = fakeStores([
 			node("n1", "Water cycle", [pt("c1")]),

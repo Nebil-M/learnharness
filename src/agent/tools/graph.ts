@@ -40,7 +40,7 @@ const listPropositionsInput = Type.Object({
 	}),
 });
 
-export function proberGraphTools(ctx: GraphToolContext): Record<string, AgentTool<any>> {
+export function proberGraphTools(ctx: GraphToolContext, includeIds = false): Record<string, AgentTool<any>> {
 	const deps = { chatStore: ctx.chatStore, graphStore: ctx.graphStore };
 	return {
 		list_sessions: {
@@ -66,14 +66,14 @@ export function proberGraphTools(ctx: GraphToolContext): Record<string, AgentToo
 			label: "list_propositions",
 			description:
 				"List the propositions first recorded in the knowledge graph from that source. " +
-				"Names only — no statement text, full transcript or record of learner mastery.",
+				(includeIds ? "Names and node IDs for optional profile links. Coverage alone gives no evidence of mastery." : "Names only — no statement text, full transcript or record of learner mastery."),
 			parameters: listPropositionsInput,
 			execute: serverExecute("list_propositions", listPropositionsInput, async ({ session }): Promise<string> => {
 				const propositions = graphSessionPropositions(deps, session);
 				if (propositions.length === 0) {
 					return `No propositions born in session "${session}". Call list_sessions for the current ids.`;
 				}
-				const lines = propositions.map((p) => `- ${p.name}`);
+				const lines = propositions.map((p) => includeIds ? `- ${p.name} [${p.nodeId}]` : `- ${p.name}`);
 				return `${propositions.length} proposition(s) covered in this session:\n${lines.join("\n")}`;
 			}),
 		},

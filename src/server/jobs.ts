@@ -69,6 +69,8 @@ import {
 	type SteerMessage,
 } from "../core/contracts.ts";
 import type { TurnInput, UserSteerInput } from "../core/input-events.ts";
+import { declinesMemory } from "./adaptive-tutor.ts";
+import { disableLearnerMemory } from "../store/learner-memory.ts";
 import { hasUnresolvedQuestion, endsInDismissal, endsInQuestionRecovery, newUserSteer, probeHandoffOwed, type LhMessage } from "../core/native-messages.ts";
 import { prepareSubmissionImages, submissionImagePolicyKey } from "./submission-images.ts";
 import { fireJobAbort, isJobLive, jobAbortAuthority, type JobDeliveryAuthority } from "../agent/subagents/aborts.ts";
@@ -425,6 +427,7 @@ export async function prepareAndSteerChat(chatId: string, input: UserSteerInput)
 	if (!current) return "settled";
 	if (current !== agent || current.state.model !== model || submissionImagePolicyKey({ model }) !== policy || steerSessionChecks.get(agent)?.() === false) return "stale";
 	// No await may separate the identity/policy check from this registry handoff.
+	if (currentSession.kind === "teach" && declinesMemory(text)) disableLearnerMemory(chatId);
 	return steerLiveChat(chatId, newUserSteer(text, id, images)) ? "accepted" : "settled";
 }
 

@@ -810,7 +810,10 @@ export function Chat({
 	// The phase at every message (one linear fold): the transcript draws a
 	// color-coded dotted divider at each boundary; the header chip reads the
 	// session's current phase.
-	const phases = useMemo(() => shape === "free" ? [] : phaseTimeline(messages), [messages, shape]);
+	const phases = useMemo(() => {
+		if (kind === "teach") return messages.map(() => "teach" as const);
+		return shape === "free" ? [] : phaseTimeline(messages);
+	}, [messages, shape, kind]);
 
 	const [composerDraftRevision, setComposerDraftRevision] = useState(0);
 	const refreshComposer = useCallback(() => setComposerDraftRevision((revision) => revision + 1), []);
@@ -1933,7 +1936,7 @@ export function Chat({
 		return {
 			sessionId: chatId, kind: shape, sessionKindId: kind, title: titleText,
 			messages: nativeMessages, transcript: messages, status, reconciliation, busy, compacting,
-			phase: shape === "teaching" ? phases.at(-1) ?? "probe" : shape, contextTokens,
+			phase: shape === "teaching" ? phases.at(-1) ?? (kind === "teach" ? "teach" : "probe") : shape, contextTokens,
 			queuedSteers: visibleQueuedSteers(steerQueue, nativeMessages), composer: { text: textRef.current },
 			input: readViewInput(expectedViewOccurrence ?? undefined, !!unreadablePlugin, inputViewReader.current, () => textTarget()!),
 		};
@@ -2470,7 +2473,7 @@ export function Chat({
 					readingThinking={readingThinkingSeed.value}
 					readingThinkingRevision={readingThinkingSeed.revision}
 					onReadingThinking={(value) => { applyReadingThinking(value); if (pendingPlugin) pluginQuestionDraft(pendingPlugin).readingThinking = value; }}
-					phase={phases.at(-1) ?? "probe"}
+					phase={phases.at(-1) ?? (kind === "teach" ? "teach" : "probe")}
 					turns={turns}
 					contextTokens={contextTokens}
 					cliContextWindow={cliContextWindowOf(nativeMessages)}

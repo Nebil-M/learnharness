@@ -104,9 +104,9 @@ export function sessionShape(kind: ChatSessionKind): PluginSessionShape {
 	return kind.binding?.shape ?? "teaching";
 }
 
-export function turnPhaseOf(shape: PluginSessionShape, messages: readonly LhMessage[]): ConversationPhase {
+export function turnPhaseOf(shape: PluginSessionShape, messages: readonly LhMessage[], adaptive = false): ConversationPhase {
 	if (shape !== "teaching") return shape;
-	return hasProbeDone(messages) ? "teach" : "probe";
+	return adaptive || hasProbeDone(messages) ? "teach" : "probe";
 }
 
 export function sessionKindUnavailableReason(kind: UnavailableKind): string {

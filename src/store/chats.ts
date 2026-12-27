@@ -282,7 +282,7 @@ function listChats(projectMessages?: (record: StoredChatRecord) => readonly LhMe
 						// the NATIVE record (core/phases.ts phaseAt3Lh +
 						// native-messages.ts danglingQuestionOf). Liveness (busy) is
 						// NOT record-derived — the API route merges it (ChatListItem).
-						phase: phaseAt3Lh(messages),
+						phase: (summary.kind ?? "teach") === "teach" ? "teach" : phaseAt3Lh(messages),
 						pendingQuestion: danglingQuestionOf(projected) !== null,
 						// Practice: a posed problem with no conclude (the sidebar's
 						// "Problem waiting"); false on teaching sessions, which

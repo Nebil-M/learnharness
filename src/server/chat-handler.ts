@@ -66,6 +66,8 @@ import { chatDeletionReserved, deletionPendingResponse } from "./chat-deletion-r
 import { applyParkedDismissal } from "./dismissal-park.ts";
 import { sideConversationEntries } from "../core/side-chat.ts";
 import { sideChats, type SideChatService } from "./side-chat.ts";
+import { adaptiveTutor, declinesMemory } from "./adaptive-tutor.ts";
+import { disableLearnerMemory } from "../store/learner-memory.ts";
 import { savedSessionMemory } from "./session-query/evidence.ts";
 import { ANTIGRAVITY_SIDE_CONTEXT_BUDGET_ERROR, SIDE_CONTEXT_BUDGET_ERROR, nativeSideBudget, sideBudgetRetryDrops, sideContextWindow } from "./side-context-budget.ts";
 import { clearForegroundTurnRequirement, registerTurn, rememberTurnFailure, requireForegroundTurn, settledTurnResponse, turnFailure, turnRequiresForeground, unregisterTurn } from "./turn-runs.ts";
@@ -265,10 +267,17 @@ setJobRespawn((jobId, canUseSession, sessionSignal) => void jobRunner.runJob(job
 // tools read it fresh per call (allowed folders + the app's private paths).
 setFileAccessPolicy(fileAccessPolicy);
 
+/** An injected agent can retain the original two-stage lifecycle for replay.
+ * This is a server composition option, never taken from a client payload. */
+interface ConversationFactory {
+	(opts: AgentBuildOptions & { teaching: boolean; phase: ConversationPhase }): TeachingAgent;
+	legacyProbe?: boolean;
+}
+
 /** The route-facing entry: parse {chatId, input} and run one turn. */
 export async function handleChatRequest(
 	req: Request,
-	buildAgent?: (opts: AgentBuildOptions & { teaching: boolean; phase: ConversationPhase }) => TeachingAgent,
+	buildAgent?: ConversationFactory,
 	sideContext: Pick<SideChatService, "snapshot"> = sideChats,
 ): Promise<Response> {
 	let body: { chatId?: unknown; input?: unknown } | null;
@@ -320,7 +329,7 @@ function agentSessionKind(kind: ChatSessionKind): AgentSessionKind {
 export async function handleChatInput(
 	chatId: string,
 	input: TurnInput,
-	buildAgent?: (opts: AgentBuildOptions & { teaching: boolean; phase: ConversationPhase }) => TeachingAgent,
+	buildAgent?: ConversationFactory,
 	sideContext: Pick<SideChatService, "snapshot"> = sideChats,
 	canDeliverWake?: () => boolean,
 ): Promise<Response> {
@@ -343,9 +352,11 @@ export async function handleChatInput(
 		? Response.json({ error: "The saved session changed." }, { status: 409 })
 		: sessionKindUnavailableResponse(sessionKind);
 	// The kind's lifecycle shape (fixed at creation): practice builds the
-	// practitioner from turn 1; teaching runs prober → probe_done → teacher;
+	// practitioner from turn 1; native teaching starts directly, plugins retain their handoff;
 	// free runs one ordinary conversation agent.
 	const shape = sessionShape(sessionKind);
+	const adaptive = sessionKind.status === "native" && shape === "teaching" && !buildAgent?.legacyProbe;
+	if (adaptive && input.type === "text" && declinesMemory(input.text)) disableLearnerMemory(chatId);
 	if (chatDeletionReserved(chatId)) return deletionPendingResponse();
 	await reconcilePluginQuestionCompatibility(stores.chatStore, chatId, current => !chatDeletionReserved(chatId) && bindingCurrent(current));
 	const initialRecord = stores.chatStore.getChat(chatId);
@@ -555,7 +566,7 @@ export async function handleChatInput(
 			canStart: () => !chatDeletionReserved(chatId) && !isTurnRunning(chatId) && connectionBackgroundAllowed(conversation.provider),
 			...(sessionKind.status === "plugin" ? { canUseRecord: bindingCurrent } : {}),
 			modelId: modelIdForCompaction,
-			kind: turnPhaseOf(shape, record.messages),
+			kind: turnPhaseOf(shape, record.messages, adaptive),
 			includeReasoning: effective.compaction.includeReasoning,
 			thresholdTokens,
 			systemPromptTokens,
@@ -828,13 +839,8 @@ export async function handleChatInput(
 		});
 	};
 
-	// AGENT CONSTRUCTION BRANCH (docs/archive/probe-teach-split.md §2): the transcript
-	// is the seam — a probe_done call in the record means the probe is
-	// concluded: build the TEACHER (planning + the full toolset). Otherwise
-	// the session is still probing: build the PROBER (quiz/ask + probe_done).
-	// Both share this whole composition (write-ahead persist, liveness,
-	// steers, usage, extraction) — only the agent differs.
-	const phase = turnPhaseOf(shape, agentMessages);
+	// Only plugin teaching sessions retain the diagnostic handoff.
+	const phase = turnPhaseOf(shape, agentMessages, adaptive);
 	const teaching = phase === "teach";
 	// BYOK (owner, 2026-09-22): the conversation chain was resolved by the
 	// turn gate above (chat.model override → strong slot → refused) — the
@@ -995,6 +1001,7 @@ export async function handleChatInput(
 		onUsage: collectUsage,
 		toolToggles: effective.agent.tools,
 		sessionMemory: savedSessionMemory,
+		adaptive: adaptive ? adaptiveTutor(chatId, graphToolsEnabled(effective) ? stores : undefined) : undefined,
 		// Debug (owner, 2026-10-04): teacher/prober raw provider events under
 		// LH_PROVIDER_EVENTS=1 (provider-events.ts); no-op otherwise.
 		chatId,
@@ -1347,7 +1354,7 @@ export async function handleChatInput(
 							...(sessionKind.status === "plugin" ? { canUseRecord: bindingCurrent } : {}),
 							canStart: () => !chatDeletionReserved(chatId) && !isTurnRunning(chatId) && connectionBackgroundAllowed(spec.provider),
 							modelId: kickModelId,
-							kind: turnPhaseOf(shape, freshRecord.messages),
+							kind: turnPhaseOf(shape, freshRecord.messages, adaptive),
 							includeReasoning: fresh.compaction.includeReasoning,
 							thresholdTokens: effectiveThresholdTokens(
 								fresh.compaction?.thresholdTokens,

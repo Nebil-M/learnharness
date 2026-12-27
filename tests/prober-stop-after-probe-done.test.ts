@@ -346,6 +346,7 @@ describe("issue #461: prober stops cleanly after probe_done", () => {
 					} }, { ...opts, engine: prober.engine });
 			};
 			async function turn(input: TurnInput) {
+				factory.legacyProbe = true;
 				const ack = await handleChatInput(chatId, input, factory);
 				const handle = runningTurn(chatId);
 				if (handle) await new Response(handle.subscribe()).text();

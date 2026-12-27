@@ -16,6 +16,7 @@ const PLAN_NODE_IDS_REMINDER =
 
 /** What the plan tools close over (the plan-tree half of the tool context). */
 export interface PlanToolContext {
+	conversational?: boolean;
 	chatId: string;
 	/** The storage port plan tools persist through. */
 	chatStore: ChatStore;
@@ -64,7 +65,7 @@ export function planTools(ctx: PlanToolContext): Record<string, AgentTool<any>> 
 		plan_init: {
 			name: "plan_init",
 			label: "plan_init",
-			description:
+			description: ctx.conversational ? "Optionally show or revise a dependency map for a longer lesson using Mermaid graph TD with simple lowercase node IDs. Continue teaching without requiring approval or checks." :
 				"Write or REWRITE this session's plan map — the dependency graph the learner follows live in the plan window. " +
 				"Call once right after the probe concludes, to present the map; re-call whenever the map is wrong (the new block replaces the old tree). " +
 				"A mermaid graph block (any direction): one node per line (`slug[Short Title]` — slugs are permanent lowercase ids: a-z, 0-9, hyphens/underscores), " +
@@ -96,7 +97,7 @@ export function planTools(ctx: PlanToolContext): Record<string, AgentTool<any>> 
 						text: JSON.stringify({
 							ok: true,
 							nodeIds: next.nodes.map((n) => n.id),
-							reminder: PLAN_NODE_IDS_REMINDER,
+							reminder: ctx.conversational ? "Map ready. Continue naturally." : PLAN_NODE_IDS_REMINDER,
 						}),
 						details: { ok: true, tree: next },
 					};
